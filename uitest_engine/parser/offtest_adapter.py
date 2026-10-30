@@ -138,3 +138,29 @@ class WorkflowIntakeAdapter:
             ],
             completion_selector="[data-testid='wizard-success'], :has-text('Success')",
         )
+
+    @classmethod
+    def create_url_smoke_workflow(cls, target_url: str) -> WorkflowGraph:
+        """Creates a universal health & DOM smoke verification graph for any live URL."""
+        from urllib.parse import urlparse
+        parsed = urlparse(target_url)
+        host = parsed.netloc or "target"
+
+        return WorkflowGraph(
+            workflow_id=f"smoke_{host.replace(':', '_').replace('.', '_')}",
+            name=f"Smoke & Security Verification: {target_url}",
+            description=f"Automated DOM health, responsiveness, error logging, and air-gap egress verification for {target_url}.",
+            entry_url=target_url,
+            steps=[
+                WizardStep(
+                    step_id="page_load_and_branding",
+                    step_number=1,
+                    title="Page Load & DOM Integrity",
+                    container_selector="body",
+                    fields=[],
+                    next_button_selector=None,
+                    submit_button_selector=None,
+                )
+            ],
+            completion_selector="body",
+        )

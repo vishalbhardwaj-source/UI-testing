@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from uitest_engine.config import SystemConfig, EnvironmentProfile
+from uitest_engine.config import SystemConfig, EnvironmentProfile, NetworkPolicy, BrowserConfig
 from uitest_engine.graph.path_generator import PathGenerator
 from uitest_engine.parser.offtest_adapter import WorkflowIntakeAdapter
 from uitest_engine.runner.browser import BrowserSession
@@ -98,7 +98,8 @@ def verify_egress():
 
 @app.command()
 def run(
-    env: str = typer.Option("local_dev", "--env", "-e", help="Environment profile name"),
+    url: Optional[str] = typer.Option(None, "--url", "-u", help="Target URL to test directly (e.g. http://localhost:3000 or https://test.app)"),
+    env: str = typer.Option("local_dev", "--env", "-e", help="Environment profile name (from config/environments.json)"),
     config_file: Path = typer.Option(Path("config/environments.json"), "--config", "-c", help="Configuration file"),
     workflow_file: Optional[Path] = typer.Option(None, "--workflow", "-w", help="Workflow specification JSON"),
     evidence_file: Optional[Path] = typer.Option(None, "--evidence", help="Path to offtest evidence.json"),
@@ -108,19 +109,38 @@ def run(
     acquire_lock()
     try:
         cfg = SystemConfig.load_from_file(config_file)
-        if env not in cfg.environments:
-            console.print(f"[bold red]Environment '{env}' not defined in {config_file}[/bold red]")
-            sys.exit(1)
+        
+        # If direct URL is provided, build an ephemeral secure environment profile
+        if url:
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            if not parsed.scheme or not parsed.netloc:
+                console.print(f"[bold red]Error: Invalid URL '{url}'. Must include scheme (e.g. http:// or https://)[/bold red]")
+                sys.exit(1)
+            target_host = parsed.hostname or "localhost"
+            profile = EnvironmentProfile(
+                name="target_url",
+                base_url=url,
+                browser=cfg.environments.get(cfg.default_environment, SystemConfig.create_default().environments["local_dev"]).browser,
+                network=NetworkPolicy(
+                    default_deny=True,
+                    allowed_hosts=["localhost", "127.0.0.1", target_host],
+                    block_cloud_metadata=True,
+                ),
+            )
+            profile.browser.headless = headless
+        else:
+            if env not in cfg.environments:
+                console.print(f"[bold red]Environment '{env}' not defined in {config_file}[/bold red]")
+                sys.exit(1)
+            profile = cfg.environments[env]
+            profile.browser.headless = headless
 
-        profile = cfg.environments[env]
-        profile.browser.headless = headless
-
-        # Pre-flight check: Target must be in allowed hosts
-        from urllib.parse import urlparse
-        target_host = urlparse(profile.base_url).hostname or "localhost"
-        if target_host not in profile.network.allowed_hosts:
-            console.print(f"[bold red]Pre-Flight Safety Failure: Target host '{target_host}' is NOT on allowlist: {profile.network.allowed_hosts}[/bold red]")
-            sys.exit(1)
+            from urllib.parse import urlparse
+            target_host = urlparse(profile.base_url).hostname or "localhost"
+            if target_host not in profile.network.allowed_hosts:
+                console.print(f"[bold red]Pre-Flight Safety Failure: Target host '{target_host}' is NOT on allowlist: {profile.network.allowed_hosts}[/bold red]")
+                sys.exit(1)
 
         console.print(f"[bold green]Starting Air-Gapped UI Run against {profile.base_url}[/bold green]")
 
@@ -129,6 +149,8 @@ def run(
             graphs = WorkflowIntakeAdapter.from_offtest_evidence(evidence_file)
         elif workflow_file and workflow_file.exists():
             graphs = [WorkflowIntakeAdapter.from_json_file(workflow_file)]
+        elif url:
+            graphs = [WorkflowIntakeAdapter.create_url_smoke_workflow(profile.base_url)]
         else:
             graphs = [WorkflowIntakeAdapter.create_sample_multistep_wizard(profile.base_url)]
 

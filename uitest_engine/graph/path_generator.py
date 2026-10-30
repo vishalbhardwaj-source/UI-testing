@@ -62,14 +62,15 @@ class PathGenerator:
 
             # Click next or submit
             if is_last:
-                actions.append(
-                    StepAction(
-                        action_type=ActionType.CLICK_SUBMIT,
-                        target_selector=step.submit_button_selector,
-                        description="Click final Submit button",
+                if step.submit_button_selector:
+                    actions.append(
+                        StepAction(
+                            action_type=ActionType.CLICK_SUBMIT,
+                            target_selector=step.submit_button_selector,
+                            description="Click final Submit button",
+                        )
                     )
-                )
-            else:
+            elif step.next_button_selector:
                 actions.append(
                     StepAction(
                         action_type=ActionType.CLICK_NEXT,
@@ -243,8 +244,9 @@ class PathGenerator:
                 actions.append(StepAction(action_type=ActionType.FILL_FIELD, target_selector=f.selector, value=f.valid_value, description=f"Fill {f.label}"))
 
             if is_last:
-                actions.append(StepAction(action_type=ActionType.DOUBLE_CLICK_SUBMIT, target_selector=step.submit_button_selector, description="Rapid double-click on Submit"))
-            else:
+                if step.submit_button_selector:
+                    actions.append(StepAction(action_type=ActionType.DOUBLE_CLICK_SUBMIT, target_selector=step.submit_button_selector, description="Rapid double-click on Submit"))
+            elif step.next_button_selector:
                 actions.append(StepAction(action_type=ActionType.CLICK_NEXT, target_selector=step.next_button_selector, description=f"Advance Step {step.step_number}"))
 
         return GeneratedTestPath(
