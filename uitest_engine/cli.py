@@ -17,6 +17,7 @@ from uitest_engine.runner.browser import BrowserSession
 from uitest_engine.runner.executor import ScenarioExecutor
 from uitest_engine.reporter.html_report import HtmlReporter
 from uitest_engine.security.audit import AuditLogger
+from uitest_engine.security.auth import AuthManager
 
 
 app = typer.Typer(help="Air-Gapped, Neuro-Symbolic UI Workflow Verification Engine")
@@ -103,6 +104,7 @@ def run(
     config_file: Path = typer.Option(Path("config/environments.json"), "--config", "-c", help="Configuration file"),
     workflow_file: Optional[Path] = typer.Option(None, "--workflow", "-w", help="Workflow specification JSON"),
     evidence_file: Optional[Path] = typer.Option(None, "--evidence", help="Path to offtest evidence.json"),
+    auth_file: Optional[Path] = typer.Option(None, "--auth-file", "-a", help="Path to credentials JSON (or automatically checks .secrets/auth.json)"),
     headless: bool = typer.Option(True, "--headless/--headed", help="Run browser in headless mode"),
 ):
     """Executes the exhaustive state-machine UI test suites inside an air-gapped sandbox."""
@@ -144,6 +146,11 @@ def run(
 
         console.print(f"[bold green]Starting Air-Gapped UI Run against {profile.base_url}[/bold green]")
 
+        # Check for authentication credentials
+        creds = AuthManager.load_credentials(auth_file)
+        if creds:
+            console.print("[cyan]  [AUTH] Secure credentials detected. Initializing authenticated session flow.[/cyan]")
+
         # Load or generate workflows
         if evidence_file and evidence_file.exists():
             graphs = WorkflowIntakeAdapter.from_offtest_evidence(evidence_file)
@@ -163,7 +170,18 @@ def run(
 
         async def _run_all():
             session = BrowserSession(profile.browser, profile.network, artifacts_path)
-            await session.start()
+            context, egress = await session.start()
+
+            # Execute authentication flow if credentials provided
+            if creds:
+                session_state_file = Path(".secrets/session_state.json")
+                console.print("  -> Authenticating and establishing session storage state...", end=" ")
+                login_ok = await AuthManager.perform_login(context, creds, profile.base_url, session_state_file)
+                if login_ok:
+                    console.print("[bold green][OK][/bold green]")
+                else:
+                    console.print("[bold yellow][BYPASS - Continued][/bold yellow]")
+
             try:
                 executor = ScenarioExecutor(session, artifacts_path)
                 for g in graphs:

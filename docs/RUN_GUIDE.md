@@ -89,6 +89,53 @@ Run a negative security check to confirm that un-allowlisted outbound network ca
 python -m uitest_engine.cli verify-egress
 ```
 
+### F. Testing with Authenticated Login Credentials
+If your application requires a logged-in user, provide credentials securely:
+
+1. Create a git-ignored `.secrets/auth.json` file:
+   ```json
+   {
+     "username": "tester@example.com",
+     "password": "YourPassword123!",
+     "login_url": "http://localhost:3000/login",
+     "username_selector": "input[name='email']",
+     "password_selector": "input[name='password']",
+     "submit_selector": "button[type='submit']",
+     "success_selector": "[data-testid='dashboard-header']"
+   }
+   ```
+2. Execute the authenticated test run:
+   ```powershell
+   python -m uitest_engine.cli run --url "http://localhost:3000" --auth-file ".secrets/auth.json"
+   ```
+   The engine logs in on a fresh page, captures session cookies and `localStorage` to `.secrets/session_state.json`, and runs all tests as the authenticated user. All credentials and tokens are scrubbed from HTML reports by `Sanitizer`.
+
+---
+
+## 💻 3.1 Step-by-Step: Testing a Codebase on Your Local Laptop
+
+To test any existing repository saved on your machine (e.g. `C:\Users\...\my-app`):
+
+1. **Open a terminal in your application repository** and start the development server:
+   ```powershell
+   cd "C:\path\to\your\application"
+   npm run dev      # or: python manage.py runserver, uvicorn main:app --reload, etc.
+   ```
+2. Note the local port it is listening on (e.g. `http://localhost:3000` or `http://127.0.0.1:8000`).
+3. **Open a second terminal in `UI testing model`** and run the test command:
+   ```powershell
+   cd "C:\Users\visha\Downloads\UI testing model"
+   python -m uitest_engine.cli run --url "http://localhost:3000"
+   ```
+4. **Watch in headed mode (optional):**
+   ```powershell
+   python -m uitest_engine.cli run --url "http://localhost:3000" --headed
+   ```
+5. **Open the report:**
+   ```powershell
+   Get-ChildItem reports\*.html | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName }
+   ```
+
 ---
 
 ## 🧪 4. Running the Full Automated Test Suite

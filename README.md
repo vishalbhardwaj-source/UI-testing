@@ -50,6 +50,72 @@ python -m uitest_engine.cli run --url "http://localhost:3000"
 python -m uitest_engine.cli run --url "http://localhost:3000" --headed
 ```
 
+---
+
+## 💻 Testing a Codebase Saved on Your Local Machine
+
+You can easily test any web application running on your laptop (React, Next.js, Vite, Angular, Vue, Django, Rails, FastAPI, etc.):
+
+### Step 1: Start Your Local Web Application
+In your application's project directory, start your normal development server:
+```powershell
+# Examples:
+npm run dev              # Vite / Next.js / Nuxt (usually on localhost:3000 or localhost:5173)
+ng serve                 # Angular (usually on localhost:4200)
+python -m uvicorn app:app --port 8000   # FastAPI
+python manage.py runserver              # Django
+```
+
+### Step 2: Run the UI Testing Model Against Your Local Port
+In this repository directory (`UI testing model`), run:
+```powershell
+# Fast smoke and DOM health verification:
+python -m uitest_engine.cli run --url "http://localhost:3000"
+
+# Watch the browser execute live in a visible window:
+python -m uitest_engine.cli run --url "http://localhost:3000" --headed
+```
+
+---
+
+## 🔐 Authenticated Testing with Login Credentials
+
+The system supports automated login, session token capture, and multi-step authenticated workflow testing without risking credentials.
+
+### How to Supply Credentials Securely
+
+Never commit real credentials to git! Supply credentials using either method below:
+
+#### Method A: Git-Ignored `.secrets/auth.json` (Recommended)
+Create `.secrets/auth.json` (already ignored in `.gitignore`):
+```json
+{
+  "username": "tester@example.com",
+  "password": "YourSecurePassword123!",
+  "login_url": "http://localhost:3000/login",
+  "username_selector": "input[name='email']",
+  "password_selector": "input[name='password']",
+  "submit_selector": "button[type='submit']",
+  "success_selector": "[data-testid='dashboard']"
+}
+```
+
+#### Method B: Environment Variables
+```powershell
+$env:UI_TEST_USERNAME = "tester@example.com"
+$env:UI_TEST_PASSWORD = "YourSecurePassword123!"
+```
+
+### Run Authenticated Tests
+When credentials are provided, the engine logs in once, caches session cookies/storage, and runs all subsequent test journeys as the authenticated user:
+```powershell
+python -m uitest_engine.cli run --url "http://localhost:3000" --auth-file ".secrets/auth.json"
+```
+
+> **Zero Secret Leak Guarantee:** Passwords, Bearer tokens, and JWTs are automatically stripped from all traces, DOM snapshots, network logs, and HTML reports by the built-in `Sanitizer`.
+
+---
+
 ### 3. Run Egress Security Verification
 Prove that non-allowlisted outbound traffic is blocked:
 ```bash
