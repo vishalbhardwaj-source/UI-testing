@@ -28,30 +28,38 @@ Rather than testing one linear happy path, the engine decomposes multi-step form
 
 ---
 
-## 🚀 Quick Start & CLI Usage
+## 🚀 Quick Start & Installation
 
-### 1. Run Egress Security Verification
+> 📖 **Full Installation & Step-by-Step Execution Guide:** See **[docs/RUN_GUIDE.md](docs/RUN_GUIDE.md)** for complete setup, virtual environment, and offline deployment details.
+
+### 1. Installation
+```bash
+# Install Python packages
+python -m pip install -r requirements.txt
+
+# Download version-pinned sandboxed browser binaries
+python -m playwright install chromium ffmpeg
+```
+
+### 2. Test Any URL Directly
+```bash
+# Run against a local development server or staging URL:
+python -m uitest_engine.cli run --url "http://localhost:3000"
+
+# Run in headed mode (view browser on screen):
+python -m uitest_engine.cli run --url "http://localhost:3000" --headed
+```
+
+### 3. Run Egress Security Verification
 Prove that non-allowlisted outbound traffic is blocked:
 ```bash
 python -m uitest_engine.cli verify-egress
 ```
 
-### 2. Preview Exhaustive Test Plan
-Preview all synthesized state machine paths without launching the browser:
+### 4. Execute Full Automated Test Suite
+Verify all framework components, live browser journeys, and security checks:
 ```bash
-python -m uitest_engine.cli plan
-```
-
-### 3. Execute End-to-End Test Run
-Run the test suites against your local target:
-```bash
-python -m uitest_engine.cli run --env local_dev
-```
-
-### 4. Run Framework Self-Tests
-Verify the engine components:
-```bash
-python -m pytest tests/
+python -m pytest tests/ -v
 ```
 
 ---
