@@ -52,6 +52,32 @@
           "metadata.google.internal"
         ]
       }
+    },
+    "angular_news": {
+      "name": "angular_news",
+      "base_url": "http://127.0.0.1:4200",
+      "browser": {
+        "headless": true,
+        "viewport_width": 1280,
+        "viewport_height": 720,
+        "slow_mo_ms": 0,
+        "record_video": true,
+        "record_trace": true,
+        "timeout_ms": 15000
+      },
+      "network": {
+        "default_deny": true,
+        "allowed_hosts": [
+          "localhost",
+          "127.0.0.1"
+        ],
+        "block_private_ranges": true,
+        "block_cloud_metadata": true,
+        "blocked_hosts": [
+          "169.254.169.254",
+          "metadata.google.internal"
+        ]
+      }
     }
   },
   "reports_dir": "reports",
