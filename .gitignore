@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Test Artifacts & Reports (Local only, sensitive traces/videos)
+reports/
+artifacts/
+.offtest_runs/
+.test_runs/
+*.trace
+*.webm
+*.png
+*.jpeg
+
+# Secrets and Local Profiles
+.secrets/
+*.env.local
+*.key
+*.pem
+*.token
+
+# Locks and Temporary State
+.runner.lock
+.tmp/
+tmp/

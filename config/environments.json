@@ -1,0 +1,61 @@
+{
+  "default_environment": "local_dev",
+  "environments": {
+    "local_dev": {
+      "name": "local_dev",
+      "base_url": "http://localhost:3000",
+      "browser": {
+        "headless": true,
+        "viewport_width": 1280,
+        "viewport_height": 720,
+        "slow_mo_ms": 0,
+        "record_video": true,
+        "record_trace": true,
+        "timeout_ms": 30000
+      },
+      "network": {
+        "default_deny": true,
+        "allowed_hosts": [
+          "localhost",
+          "127.0.0.1"
+        ],
+        "block_private_ranges": true,
+        "block_cloud_metadata": true,
+        "blocked_hosts": [
+          "169.254.169.254",
+          "metadata.google.internal"
+        ]
+      }
+    },
+    "local_backend_test": {
+      "name": "local_backend_test",
+      "base_url": "http://127.0.0.1:8000",
+      "browser": {
+        "headless": true,
+        "viewport_width": 1280,
+        "viewport_height": 720,
+        "slow_mo_ms": 0,
+        "record_video": true,
+        "record_trace": true,
+        "timeout_ms": 30000
+      },
+      "network": {
+        "default_deny": true,
+        "allowed_hosts": [
+          "localhost",
+          "127.0.0.1"
+        ],
+        "block_private_ranges": true,
+        "block_cloud_metadata": true,
+        "blocked_hosts": [
+          "169.254.169.254",
+          "metadata.google.internal"
+        ]
+      }
+    }
+  },
+  "reports_dir": "reports",
+  "artifacts_dir": "artifacts",
+  "max_parallel_workers": 2,
+  "max_retries_on_failure": 1
+}

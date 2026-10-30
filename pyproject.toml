@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uitest-model"
+version = "0.1.0"
+description = "Air-Gapped, Neuro-Symbolic UI Workflow Verification & State Machine Testing Engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "playwright>=1.40.0",
+    "pydantic>=2.5.0",
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+    "jinja2>=3.1.0",
+]
+
+[project.scripts]
+uitest = "uitest_engine.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["uitest_engine*"]
